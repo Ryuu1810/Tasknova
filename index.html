@@ -53,7 +53,7 @@ body{background:radial-gradient(ellipse at 78% -10%,#245a9230,transparent 36%),r
 .empty{border-radius:17px;background:linear-gradient(145deg,#10213a,#0b182a);border-color:#416080;padding:38px 22px}
 #notice{position:sticky;top:80px;z-index:20;box-shadow:var(--shadow)}
 /* Logged-in users get a real app workspace, not a long marketing landing page. */
-body.appActive .hero,body.appActive main>.stats,body.appActive #market,body.appActive main>.section,body.appActive main>.cta,body.appActive main>p.small,body.appActive footer{display:none!important}
+body.appActive .hero,body.appActive main>.stats,body.appActive #market,body.appActive main>.section:not(#terms):not(#privacy):not(#payment-terms):not(#contact):not(#fees):not(#trust),body.appActive main>.cta,body.appActive main>p.small,body.appActive footer{display:none!important}
 body.appActive main.wrap{width:min(1480px,96%)}
 .mobileTopMenu{display:none;border:1px solid #70baff60;background:linear-gradient(135deg,#173452,#10243a);color:#f1f8ff;border-radius:12px;min-height:43px;padding:8px 13px;align-items:center;justify-content:center;gap:8px;font-weight:850;cursor:pointer;box-shadow:0 7px 22px #0004}
 .mobileTopMenu .hamb{font-size:20px;line-height:1}.mobileTopMenu:active{transform:scale(.97)}
