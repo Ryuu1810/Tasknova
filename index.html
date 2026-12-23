@@ -340,7 +340,7 @@ async function openDeliveryFile(fileId){
  window.open(link.signedUrl,'_blank','noopener');
 }
 function deliveryFilesHtml(files){
- return files?.length?files.map(f=>'<div class="taskmeta"><span>📎 '+esc(f.file_name)+' ('+(f.size_bytes/1048576).toFixed(2)+' MB)</span><button class="btn" type="button" onclick="openDeliveryFile(\\''+f.id+'\\')">Open / download</button></div>').join(''):'<p class="muted small">No files attached yet.</p>';
+ return files?.length?files.map(f=>'<div class="taskmeta"><span>📎 '+esc(f.file_name)+' ('+(f.size_bytes/1048576).toFixed(2)+' MB)</span><button class="btn" type="button" onclick="openDeliveryFile(&quot;'+f.id+'&quot;)">Open / download</button></div>').join(''):'<p class="muted small">No files attached yet.</p>';
 }
 async function refreshDeliveryFiles(workId){
  const {data,error}=await db.from('tasknova_work_files').select('id,file_name,size_bytes,created_at').eq('work_order_id',workId).order('created_at',{ascending:true});
