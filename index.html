@@ -313,12 +313,22 @@ async function confirmWorkStart(applicationId){
  msg('Your start confirmation is saved. Work begins when both client and tasker confirm.','good');await loadWorkOrders('ongoing');
 }
 async function submitWork(workId){
- const note=document.getElementById('submissionNote_'+workId)?.value.trim()||'';const url=document.getElementById('submissionUrl_'+workId)?.value.trim()||'';
- if(note.length<5){msg('Add a short note describing the completed work.','error');return;}
- if(url&&!/^https?:\/\//i.test(url)){msg('The delivery link must start with https:// or http://','error');return;}
- const {error}=await db.rpc('tasknova_submit_work',{p_work_order_id:workId,p_note:note,p_url:url||null});
- if(error){msg('Could not submit work: '+error.message,'error');return;}msg('Work submitted for client review.','good');await loadWorkOrders('ongoing');
+ const button=Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('onclick')===`submitWork('${workId}')`);
+ try{
+  msg('Checking your submission…','');
+  const note=document.getElementById('submissionNote_'+workId)?.value.trim()||'';
+  const url=document.getElementById('submissionUrl_'+workId)?.value.trim()||'';
+  if(note.length<5){msg('Add a short note describing the completed work.','error');return;}
+  if(url&&!/^https?:\/\//i.test(url)){msg('The delivery link must start with https:// or http://','error');return;}
+  if(button){button.disabled=true;button.textContent='Submitting…';}
+  const {error}=await db.rpc('tasknova_submit_work',{p_work_order_id:workId,p_note:note,p_url:url||null});
+  if(error)throw error;
+  msg('Work submitted for client review.','good');
+  await loadWorkOrders('ongoing');
+ }catch(e){msg('Could not submit work: '+(e?.message||String(e)),'error');}
+ finally{if(button){button.disabled=false;button.textContent='Submit work for review';}}
 }
+window.submitWork=submitWork;
 async function requestRevision(workId){const note=await tnDialog({title:'Request a revision',text:'Explain clearly what the tasker should change. This feedback will be visible to them.',icon:'↻',mode:'input',multiline:true,placeholder:'Describe the changes needed…',ok:'Send request'});if(note===null)return;if(note.trim().length<5){msg('Please provide at least 5 characters of revision feedback.','error');return;}const {error}=await db.rpc('tasknova_request_revision',{p_work_order_id:workId,p_note:note.trim()});if(error){msg('Could not request revision: '+error.message,'error');return;}msg('Revision request sent to the tasker.','good');await loadWorkOrders('ongoing');}
 async function leaveReview(workId,revieweeId){const raw=await tnDialog({title:'Rate your experience',text:'Choose a rating from 1 to 5 stars.',icon:'★',mode:'input',placeholder:'1 to 5',ok:'Continue'});if(raw===null)return;const rating=Number(raw);if(!Number.isInteger(rating)||rating<1||rating>5){msg('Rating must be a whole number from 1 to 5.','error');return;}const comment=await tnDialog({title:'Write your review',text:'Share useful, respectful feedback (10–1000 characters).',icon:'✎',mode:'input',multiline:true,placeholder:'Describe your experience…',ok:'Publish review'});if(comment===null)return;if(comment.trim().length<10||comment.trim().length>1000){msg('Review must be between 10 and 1000 characters.','error');return;}const {error}=await db.rpc('tasknova_submit_review',{p_work_order_id:workId,p_rating:rating,p_comment:comment.trim()});if(error){msg('Could not submit review: '+error.message,'error');return;}msg('Your review has been published.','good');await loadWorkOrders('completed');if(view==='profile')await loadProfileEditor();}
 async function approveWork(workId){if(!await tnDialog({title:'Approve completed work?',text:'This will mark the task as completed for both participants.',icon:'✓',ok:'Approve & complete'}))return;const {error}=await db.rpc('tasknova_approve_work',{p_work_order_id:workId});if(error){msg('Could not approve submission: '+error.message,'error');return;}msg('Task marked as completed.','good');await loadWorkOrders('ongoing');}
