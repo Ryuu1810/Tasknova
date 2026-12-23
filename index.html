@@ -115,8 +115,24 @@ body.appActive main.wrap{width:min(1480px,96%)}
 .premiumAvatarShape:after{content:"";position:absolute;width:54px;height:34px;border-radius:26px 26px 12px 12px;background:linear-gradient(145deg,#8da4bf,#293b55);left:1px;bottom:0}
 .avatarLock{font-size:9px!important;letter-spacing:1px;padding:4px 6px!important;color:#d9e8fa!important;background:#071426e8!important;border:1px solid #ffffff35!important}
 
+
+/* TaskNova activity centre */
+.activityWrap{position:relative;display:inline-flex;align-items:center}
+.activityBell{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;padding:9px 12px}
+.activityCount{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ff6c83;color:#170914;font-size:10px;font-weight:950;line-height:1}
+.activityCount.zero{background:#31506c;color:#dcecff}
+.activityMenu{position:absolute;right:0;top:calc(100% + 12px);width:min(320px,88vw);padding:14px;border:1px solid #8bcaff38;border-radius:17px;background:linear-gradient(145deg,#142944,#091629);box-shadow:0 22px 65px #0009;z-index:80}
+.activityMenu.hidden{display:none!important}
+.activityMenuHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 4px 11px;border-bottom:1px solid var(--line);margin-bottom:7px}
+.activityMenuHead b{font-size:14px}.activityMenuHead small{font-size:10px;color:var(--muted)}
+.activityRow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font-weight:700}
+.activityRow:hover{background:#ffffff0b;border-color:var(--line)}
+.activityRow small{display:block;color:var(--muted);font-size:10px;font-weight:500}
+.activityRow strong{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border-radius:9px;background:#70baff18;color:#a9dcff;font-size:12px}
+.activityEmpty{padding:13px 9px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.activityMenu{right:-55px}.navright{align-items:center}}
 </style></head><body>
-<header class="wrap nav"><div class="brand"><i>N</i>TaskNova</div><button id="mobileNavTrigger" class="mobileTopMenu hidden" type="button" aria-label="Open navigation menu" aria-controls="sideNav" aria-expanded="false" onclick="toggleSidebar(true)"><span class="hamb" aria-hidden="true">☰</span><span>Menu</span></button><div class="navright"><span id="who" class="small muted"></span><button id="authBtn" class="btn" onclick="showAuth()">Log in / Sign up</button><button id="logoutBtn" class="btn hidden" onclick="logout()">Log out</button></div></header>
+<header class="wrap nav"><div class="brand"><i>N</i>TaskNova</div><button id="mobileNavTrigger" class="mobileTopMenu hidden" type="button" aria-label="Open navigation menu" aria-controls="sideNav" aria-expanded="false" onclick="toggleSidebar(true)"><span class="hamb" aria-hidden="true">☰</span><span>Menu</span></button><div class="navright"><span id="who" class="small muted"></span><div class="activityWrap hidden" id="activityWrap"><button class="btn activityBell" id="activityBell" type="button" aria-label="Open work activity" aria-expanded="false" onclick="toggleWorkActivity()"><span aria-hidden="true">♧</span><span class="small">Activity</span><span class="activityCount zero" id="activityCount">0</span></button><div class="activityMenu hidden" id="activityMenu"><div class="activityMenuHead"><b>Work activity</b><small id="activityUpdated">Live summary</small></div><div id="activityItems"><div class="activityEmpty">Loading activity…</div></div></div></div><button id="authBtn" class="btn" onclick="showAuth()">Log in / Sign up</button><button id="logoutBtn" class="btn hidden" onclick="logout()">Log out</button></div></header>
 <main class="wrap">
 <section class="hero"><div class="heroCopy"><div class="eyebrow">A NEW WAY TO FIND DIGITAL WORK</div><h1>Your skills can take you <span>further.</span></h1><p>Discover opportunities, share what you do best, and connect with people who need your skills. TaskNova is building a simpler marketplace for digital work.</p>
 <div class="row"><button class="btn primary" onclick="showAuth('signup')">Create free account ↗</button><a class="btn" href="#market">Explore the marketplace ↓</a></div><div class="heroProof"><span>✦ <b>Global vision</b></span><span>◈ <b>Simple to use</b></span><span>⌁ <b>Built around skills</b></span></div>
@@ -171,7 +187,7 @@ document.addEventListener('DOMContentLoaded',()=>{document.getElementById('tnDia
 const SUPABASE_URL='https://ydgssjgsboncuzmtatlf.supabase.co';
 const SUPABASE_KEY='sb_publishable_QadNJg-U4YBMFdxLgkDRLA_ZFjhwz7G';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null, profile=null, authMode='login', view='browse', currentConversation=null, chatRefreshTimer=null, applicationFilter='all';
+let user=null, profile=null, authMode='login', view='browse', currentConversation=null, chatRefreshTimer=null, applicationFilter='all', activityRefreshTimer=null;
 function updateCommissionPreview(){const input=document.getElementById('taskBudget'),payout=document.getElementById('commissionPayout'),detail=document.getElementById('commissionBreakdown');if(!input||!payout||!detail)return;const amount=Number(input.value);if(!Number.isFinite(amount)||amount<=0){payout.textContent='—';detail.textContent='Enter a reward to preview the proposed 15% deduction. This fee is not active; payments are not enabled.';return;}const fee=amount*.15,net=amount-fee;const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);payout.textContent=fmt(net);detail.textContent=`Illustrative only: listed reward ${fmt(amount)} · proposed TaskNova fee ${fmt(fee)} · estimated tasker payout ${fmt(net)}. No fee is currently charged.`;}
 function msg(t,type=''){const n=document.getElementById('notice');n.textContent=t;n.className='status '+type;n.classList.remove('hidden');}
 function clearMsg(){document.getElementById('notice').classList.add('hidden')}
@@ -183,10 +199,47 @@ const b=document.getElementById('authSubmit');b.disabled=true;
 try{if(authMode==='signup'){const name=document.getElementById('fullName').value.trim();if(!name)throw Error('Please enter your name.');const role=document.getElementById('role').value;const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,role}}});if(error)throw error;if(data.session){msg('Account created. You are signed in.','good');await loadSession()}else{msg('Account created. Check your email for a confirmation link, then log in.','good');hideAuth()}}
 else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;msg('Signed in successfully.','good');hideAuth();await loadSession()}}
 catch(e){msg(e.message||'Something went wrong.','error')}finally{b.disabled=false}}
-async function logout(){await db.auth.signOut();user=null;profile=null;render();}
-async function loadSession(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!u){profile=null;render();return}const {data,error}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();if(error){msg('Could not load profile: '+error.message,'error');return}profile=data;render();await loadTasks();await loadMine();await loadWorkOrders('ongoing');await loadWorkOrders('completed');}
-function render(){const signed=!!user;document.body.classList.toggle('appActive',signed);const mobileTrigger=document.getElementById('mobileNavTrigger');if(mobileTrigger){mobileTrigger.classList.toggle('hidden',!signed);mobileTrigger.setAttribute('aria-hidden',signed?'false':'true');}document.getElementById('authBtn').classList.toggle('hidden',signed);document.getElementById('logoutBtn').classList.toggle('hidden',!signed);document.getElementById('who').textContent=signed?(profile?.full_name||user.email):'';document.getElementById('dashboard').classList.toggle('hidden',!signed);document.getElementById('postTab').classList.toggle('hidden',profile?.role!=='client');document.getElementById('sidePost').classList.toggle('hidden',profile?.role!=='client');if(signed){document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||'member');document.getElementById('roleText').textContent=profile?.role==='client'?'You can publish tasks and review applicants.':'Browse open tasks and apply to opportunities.';document.getElementById('roleBadge').textContent=(profile?.role||'member').toUpperCase();document.getElementById('sideUser').textContent=profile?.full_name||user.email;document.getElementById('sideRole').textContent=(profile?.role||'member').toUpperCase();} }
-function toggleSidebar(open){const nav=document.getElementById('sideNav'),overlay=document.getElementById('sideOverlay'),trigger=document.getElementById('mobileNavTrigger');if(!nav||!overlay)return;nav.classList.toggle('open',!!open);overlay.classList.toggle('show',!!open);if(trigger)trigger.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=(open&&window.innerWidth<=760)?'hidden':'';if(open&&window.innerWidth<=760){const first=nav.querySelector('button.sideLink:not(.hidden)');if(first)setTimeout(()=>first.focus(),30)}else if(trigger&&window.innerWidth<=760){trigger.focus()}}
+async function logout(){if(activityRefreshTimer){clearInterval(activityRefreshTimer);activityRefreshTimer=null;}await db.auth.signOut();user=null;profile=null;render();}
+async function loadSession(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!u){profile=null;render();return}const {data,error}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();if(error){msg('Could not load profile: '+error.message,'error');return}profile=data;render();await loadTasks();await loadMine();await loadWorkOrders('ongoing');await loadWorkOrders('completed');await loadWorkActivity();if(activityRefreshTimer)clearInterval(activityRefreshTimer);activityRefreshTimer=setInterval(loadWorkActivity,30000);}
+function render(){const signed=!!user;document.body.classList.toggle('appActive',signed);const mobileTrigger=document.getElementById('mobileNavTrigger');if(mobileTrigger){mobileTrigger.classList.toggle('hidden',!signed);mobileTrigger.setAttribute('aria-hidden',signed?'false':'true');}document.getElementById('authBtn').classList.toggle('hidden',signed);document.getElementById('logoutBtn').classList.toggle('hidden',!signed);document.getElementById('who').textContent=signed?(profile?.full_name||user.email):'';document.getElementById('dashboard').classList.toggle('hidden',!signed);document.getElementById('activityWrap')?.classList.toggle('hidden',!signed);document.getElementById('postTab').classList.toggle('hidden',profile?.role!=='client');document.getElementById('sidePost').classList.toggle('hidden',profile?.role!=='client');if(signed){document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||'member');document.getElementById('roleText').textContent=profile?.role==='client'?'You can publish tasks and review applicants.':'Browse open tasks and apply to opportunities.';document.getElementById('roleBadge').textContent=(profile?.role||'member').toUpperCase();document.getElementById('sideUser').textContent=profile?.full_name||user.email;document.getElementById('sideRole').textContent=(profile?.role||'member').toUpperCase();} }
+
+function toggleWorkActivity(){const menu=document.getElementById('activityMenu'),bell=document.getElementById('activityBell');if(!menu||!bell)return;const opening=menu.classList.contains('hidden');menu.classList.toggle('hidden',!opening);bell.setAttribute('aria-expanded',opening?'true':'false');if(opening)loadWorkActivity();}
+document.addEventListener('click',e=>{const wrap=document.getElementById('activityWrap'),menu=document.getElementById('activityMenu'),bell=document.getElementById('activityBell');if(wrap&&menu&&bell&&!wrap.contains(e.target)){menu.classList.add('hidden');bell.setAttribute('aria-expanded','false');}});
+async function loadWorkActivity(){
+ if(!user)return;
+ const items=document.getElementById('activityItems'),badge=document.getElementById('activityCount');
+ if(!items||!badge)return;
+ let apps=[],work=[];
+ try{
+  if(profile?.role==='tasker'){
+   const r=await db.from('applications').select('status').eq('tasker_id',user.id);
+   if(r.error)throw r.error;apps=r.data||[];
+  }else if(profile?.role==='client'){
+   const tr=await db.from('tasks').select('id').eq('client_id',user.id);
+   if(tr.error)throw tr.error;
+   const ids=(tr.data||[]).map(t=>t.id);
+   if(ids.length){const ar=await db.from('applications').select('status').in('task_id',ids);if(ar.error)throw ar.error;apps=ar.data||[];}
+  }
+  const wr=await db.from('work_orders').select('status').or(`client_id.eq.${user.id},tasker_id.eq.${user.id}`);
+  if(wr.error)throw wr.error;work=wr.data||[];
+  const count=s=>apps.filter(a=>a.status===s).length;
+  const pending=count('pending'),accepted=count('accepted'),rejected=count('rejected');
+  const ongoing=work.filter(w=>w.status!=='completed').length,completed=work.filter(w=>w.status==='completed').length;
+  const total=pending+accepted+ongoing;
+  badge.textContent=total>99?'99+':String(total);badge.classList.toggle('zero',total===0);
+  const pendingLabel=profile?.role==='client'?'New applications':'Pending applications';
+  items.innerHTML=[
+   {label:pendingLabel,sub:'Waiting for a decision',n:pending,view:'applications'},
+   {label:'Accepted applications',sub:'Matches ready for the next step',n:accepted,view:'applications'},
+   {label:'Ongoing work',sub:'Tasks being worked on or reviewed',n:ongoing,view:'ongoing'},
+   {label:'Completed work',sub:'Approved task history',n:completed,view:'completed'},
+   {label:'Rejected applications',sub:'Applications not selected',n:rejected,view:'applications'}
+  ].map(x=>`<button class="activityRow" type="button" onclick="openActivityView('${x.view}')"><span>${x.label}<small>${x.sub}</small></span><strong>${x.n}</strong></button>`).join('');
+  const stamp=document.getElementById('activityUpdated');if(stamp)stamp.textContent='Updated just now';
+ }catch(e){items.innerHTML='<div class="activityEmpty">Activity summary could not load: '+esc(e.message||'Please try again.')+'</div>';badge.textContent='!';badge.classList.remove('zero');}
+}
+function openActivityView(v){const menu=document.getElementById('activityMenu'),bell=document.getElementById('activityBell');menu?.classList.add('hidden');bell?.setAttribute('aria-expanded','false');switchView(v);}
+\nfunction toggleSidebar(open){const nav=document.getElementById('sideNav'),overlay=document.getElementById('sideOverlay'),trigger=document.getElementById('mobileNavTrigger');if(!nav||!overlay)return;nav.classList.toggle('open',!!open);overlay.classList.toggle('show',!!open);if(trigger)trigger.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=(open&&window.innerWidth<=760)?'hidden':'';if(open&&window.innerWidth<=760){const first=nav.querySelector('button.sideLink:not(.hidden)');if(first)setTimeout(()=>first.focus(),30)}else if(trigger&&window.innerWidth<=760){trigger.focus()}}
 function toggleSidebarCollapse(){if(window.matchMedia('(min-width:761px)').matches){const shell=document.querySelector('.app-shell');shell.classList.toggle('sidebar-collapsed');const b=document.querySelector('.sideCollapseBtn');const collapsed=shell.classList.contains('sidebar-collapsed');b.textContent=collapsed?'›':'‹';b.title=collapsed?'Expand sidebar':'Collapse sidebar';b.setAttribute('aria-label',b.title)}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSidebar(false)});
 window.addEventListener('resize',()=>{if(window.innerWidth>760)toggleSidebar(false)});
