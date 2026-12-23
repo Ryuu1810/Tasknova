@@ -158,6 +158,10 @@ body.appActive main.wrap{width:min(1480px,96%)}
 <button class="sideLink" title="Messages" data-view="messages" onclick="switchView('messages')"><span class="sideIcon">✉</span>Messages</button>
 <button class="sideLink" title="Ongoing tasks" data-view="ongoing" onclick="switchView('ongoing')"><span class="sideIcon">◷</span>Ongoing tasks</button>
 <button class="sideLink" title="Completed tasks" data-view="completed" onclick="switchView('completed')"><span class="sideIcon">✓</span>Completed tasks</button>
+<div class="sideLabel">Legal &amp; policies</div>
+<button class="sideLink" type="button" title="Terms & Conditions" onclick="toggleSidebar(false);document.getElementById('terms').scrollIntoView({behavior:'smooth'})"><span class="sideIcon">§</span>Terms &amp; Conditions</button>
+<button class="sideLink" type="button" title="Privacy Notice" onclick="toggleSidebar(false);document.getElementById('privacy').scrollIntoView({behavior:'smooth'})"><span class="sideIcon">◈</span>Privacy Notice</button>
+<button class="sideLink" type="button" title="Payment Terms" onclick="toggleSidebar(false);document.getElementById('payment-terms').scrollIntoView({behavior:'smooth'})"><span class="sideIcon">₹</span>Payment Terms</button>
 <div class="sideLabel">Account</div><button class="sideLink" title="My profile" data-view="profile" onclick="switchView('profile')"><span class="sideIcon">◉</span>My profile</button>
 <div class="sideFoot">Signed in workspace<br><span id="sideUser">Your account</span><br><span class="sideRole" id="sideRole">MEMBER</span></div></aside><div class="workspaceMain">
 <div id="browseView"><h2 class="sectiontitle">Open opportunities</h2><div id="taskList"><div class="empty">Loading tasks…</div></div></div>
