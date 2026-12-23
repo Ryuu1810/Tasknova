@@ -354,7 +354,7 @@ async function submitWork(workId){
   const note=document.getElementById('submissionNote_'+workId)?.value.trim()||'';
   const url=document.getElementById('submissionUrl_'+workId)?.value.trim()||'';
   if(note.length<5){msg('Add a short note describing the completed work.','error');return;}
-  if(url&&!/^https?:\\/\\//i.test(url)){msg('The delivery link must start with https:// or http://','error');return;}
+  if(url&&!/^https?:\/\//i.test(url)){msg('The delivery link must start with https:// or http://','error');return;}
   if(button){button.disabled=true;button.textContent='Submitting…';}
   const {error}=await db.rpc('tasknova_submit_work',{p_work_order_id:workId,p_note:note,p_url:url||null});
   if(error)throw error;
