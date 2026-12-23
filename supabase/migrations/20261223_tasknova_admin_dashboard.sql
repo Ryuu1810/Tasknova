@@ -17,7 +17,6 @@ revoke all on public.tasknova_admin_audit from anon, authenticated;
 create or replace function public.tasknova_admin_dashboard_data()
 returns jsonb
 language plpgsql
-stable
 security definer
 set search_path = public, pg_temp
 as $$
