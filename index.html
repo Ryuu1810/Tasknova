@@ -486,19 +486,17 @@ async function loadClientAchievements(){
 }
 </script><script>function goTaskNovaHome(){if(user){switchView('home');document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}}</script><script>function openPolicyFooter(e,v){if(!user)return;e.preventDefault();switchView(v);document.getElementById(v)?.scrollIntoView({behavior:'smooth'});}</script><script>
 (function(){
-let ctx,master,timer,step=0,enabled=true;
-try{enabled=localStorage.getItem('tnAmbient')!=='off';}catch(e){}
-const btn=document.getElementById('ambientToggle');
-function label(){btn.setAttribute('aria-pressed',String(enabled));btn.innerHTML='<span class="sideIcon">♫</span>Ambient music: '+(enabled?'On':'Off');}
-function note(freq,start,duration,volume,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+duration*.3);g.gain.linearRampToValueAtTime(0,start+duration);o.connect(g);g.connect(master);o.start(start);o.stop(start+duration+.05);o.onended=()=>{o.disconnect();g.disconnect();};}
+const btn=document.getElementById('ambientToggle');if(!btn)return;
+let ctx,master,timer,step=0,enabled=false;
+function label(){btn.setAttribute('aria-pressed',String(enabled));btn.innerHTML='<span class="sideIcon">♫</span>'+(enabled?'Pause relaxing music':'Play relaxing music');}
+function tone(f,t,d,v,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.35,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);o.onended=()=>{o.disconnect();g.disconnect();};}
 const chords=[[130.81,164.81,196],[110,130.81,164.81],[87.31,130.81,174.61],[98,146.83,196]];
-function play(){if(!enabled||!ctx||ctx.state!=='running'||document.hidden)return;const t=ctx.currentTime+.05,c=chords[step++%chords.length];c.forEach(f=>note(f,t,6,.09,'sine'));note(c[2]*2,t+1.5,3,.045,'sine');}
-function start(){if(!enabled||document.hidden)return;try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.12;master.connect(ctx.destination);}ctx.resume().then(()=>{if(!enabled||document.hidden)return;if(!timer){play();timer=setInterval(play,5500);}}).catch(()=>{});}catch(e){}}
-function stop(){clearInterval(timer);timer=null;if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});}
-btn.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('tnAmbient',enabled?'on':'off');}catch(e){}label();if(enabled)start();else stop();});
-document.addEventListener('pointerdown',e=>{if(!btn.contains(e.target)&&!ctx)start();});
-document.addEventListener('keydown',e=>{if(!ctx&&e.target!==btn)start();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(ctx)start();});
+const melody=[[392,329.63,293.66],[261.63,329.63,392],[349.23,261.63,329.63],[293.66,392,293.66]];
+function phrase(){if(!enabled||document.hidden||!ctx||ctx.state!=='running')return;const i=step++%4,t=ctx.currentTime+.03;chords[i].forEach(f=>tone(f,t,5.8,.12,'sine'));melody[i].forEach((f,j)=>{tone(f,t+.35+j*1.45,1.9,.14,'sine');tone(f*2,t+.35+j*1.45,1.1,.025,'sine');});}
+async function start(){try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);}await ctx.resume();if(ctx.state!=='running')throw Error('Audio blocked');enabled=true;label();phrase();clearInterval(timer);timer=setInterval(phrase,5600);}catch(e){enabled=false;label();btn.title='Tap again to enable audio';}}
+function stop(){enabled=false;clearInterval(timer);timer=null;if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});label();}
+btn.addEventListener('click',()=>{if(enabled)stop();else start();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ctx&&enabled){clearInterval(timer);timer=null;ctx.suspend().catch(()=>{});}}else if(enabled)start();});
 label();
 })();
 </script></body></html>
