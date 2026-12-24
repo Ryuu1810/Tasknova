@@ -164,7 +164,7 @@ body.appActive main.wrap{width:min(1480px,96%)}
 <button class="sideLink" title="Messages" data-view="messages" onclick="switchView('messages')"><span class="sideIcon">✉</span>Messages</button>
 <button class="sideLink" title="Ongoing tasks" data-view="ongoing" onclick="switchView('ongoing')"><span class="sideIcon">◷</span>Ongoing tasks</button>
 <button class="sideLink" title="Completed tasks" data-view="completed" onclick="switchView('completed')"><span class="sideIcon">✓</span>Completed tasks</button><button class="sideLink" title="TaskNova Wallet" data-view="wallet" onclick="switchView('wallet')"><span class="sideIcon">₹</span>My wallet</button>
-<button class="sideLink hidden" id="adminSideLink" type="button" title="Private Admin Dashboard" data-view="admin" onclick="switchView(&quot;admin&quot;)"><span class="sideIcon">⚙</span>Admin dashboard</button><details id="legalMenu"><summary class="sideLink" style="cursor:pointer">§ &nbsp; Legal &amp; Policies</summary><div style="padding-left:14px"><button class="sideLink" type="button" title="Terms & Conditions" data-view="terms" onclick="switchView('terms')"><span class="sideIcon">§</span>Terms &amp; Conditions</button>
+<button class="sideLink hidden" id="adminSideLink" type="button" title="Private Admin Dashboard" data-view="admin" onclick="switchView(&quot;admin&quot;)"><span class="sideIcon">⚙</span>Admin dashboard</button><button class="sideLink" id="ambientToggle" type="button" aria-pressed="true"><span class="sideIcon">♫</span>Ambient music: On</button><details id="legalMenu"><summary class="sideLink" style="cursor:pointer">§ &nbsp; Legal &amp; Policies</summary><div style="padding-left:14px"><button class="sideLink" type="button" title="Terms & Conditions" data-view="terms" onclick="switchView('terms')"><span class="sideIcon">§</span>Terms &amp; Conditions</button>
 <button class="sideLink" type="button" title="Privacy Notice" data-view="privacy" onclick="switchView('privacy')"><span class="sideIcon">◈</span>Privacy Notice</button>
 <button class="sideLink" type="button" title="Payment Terms" data-view="payment-terms" onclick="switchView('payment-terms')"><span class="sideIcon">₹</span>Payment Terms</button>
 </div></details><div class="sideLabel">Account</div><button class="sideLink" title="Achievements" data-view="achievements" onclick="switchView('achievements')"><span class="sideIcon">★</span>Achievements</button><button class="sideLink" title="My profile" data-view="profile" onclick="switchView('profile')"><span class="sideIcon">◉</span>My profile</button>
@@ -484,4 +484,21 @@ async function loadClientAchievements(){
  const tile=(name,icon,desc,earned)=>'<div style="padding:14px;border-radius:14px;border:1px solid '+(earned?'#38bdf8':'#303746')+';background:'+(earned?'linear-gradient(140deg,#123a51,#252044)':'#111722')+'"><div style="font-size:25px;color:'+(earned?'#7deaff':'#8590a3')+'">'+(earned?icon:'🔒')+'</div><b>'+name+'</b><div class="profileHint">'+desc+'</div></div>';
  badges.innerHTML=tiers.map(([goal,name,icon])=>tile(name,icon,goal+' completed · '+(n>=goal?'Earned':'Locked'),n>=goal)).join('')+tile('First Payment','◈','Locked · verified payments not enabled',false)+tile('Payment Milestone','♛','Locked · verified payments not enabled',false);
 }
-</script><script>function goTaskNovaHome(){if(user){switchView('home');document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}}</script><script>function openPolicyFooter(e,v){if(!user)return;e.preventDefault();switchView(v);document.getElementById(v)?.scrollIntoView({behavior:'smooth'});}</script></body></html>
+</script><script>function goTaskNovaHome(){if(user){switchView('home');document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}}</script><script>function openPolicyFooter(e,v){if(!user)return;e.preventDefault();switchView(v);document.getElementById(v)?.scrollIntoView({behavior:'smooth'});}</script><script>
+(function(){
+let ctx,master,timer,step=0,enabled=true;
+try{enabled=localStorage.getItem('tnAmbient')!=='off';}catch(e){}
+const btn=document.getElementById('ambientToggle');
+function label(){btn.setAttribute('aria-pressed',String(enabled));btn.innerHTML='<span class="sideIcon">♫</span>Ambient music: '+(enabled?'On':'Off');}
+function note(freq,start,duration,volume,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+duration*.3);g.gain.linearRampToValueAtTime(0,start+duration);o.connect(g);g.connect(master);o.start(start);o.stop(start+duration+.05);o.onended=()=>{o.disconnect();g.disconnect();};}
+const chords=[[130.81,164.81,196],[110,130.81,164.81],[87.31,130.81,174.61],[98,146.83,196]];
+function play(){if(!enabled||!ctx||ctx.state!=='running'||document.hidden)return;const t=ctx.currentTime+.05,c=chords[step++%chords.length];c.forEach(f=>note(f,t,6,.09,'sine'));note(c[2]*2,t+1.5,3,.045,'sine');}
+function start(){if(!enabled||document.hidden)return;try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.12;master.connect(ctx.destination);}ctx.resume().then(()=>{if(!enabled||document.hidden)return;if(!timer){play();timer=setInterval(play,5500);}}).catch(()=>{});}catch(e){}}
+function stop(){clearInterval(timer);timer=null;if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});}
+btn.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('tnAmbient',enabled?'on':'off');}catch(e){}label();if(enabled)start();else stop();});
+document.addEventListener('pointerdown',e=>{if(!btn.contains(e.target)&&!ctx)start();});
+document.addEventListener('keydown',e=>{if(!ctx&&e.target!==btn)start();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(ctx)start();});
+label();
+})();
+</script></body></html>
