@@ -468,4 +468,12 @@ paintAvatar=function(el,id){if(!el)return;const a=avatarArt[id];if(!a||!a.url)re
 const grid=document.getElementById('avatarChoices');
 if(grid){items.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='avatarChoice';b.dataset.avatar=id;b.setAttribute('aria-label',name);b.title=name;const span=document.createElement('span');span.className='avatarArt';span.style.backgroundImage='url("'+avatarArt[id].url+'")';span.style.backgroundSize='cover';span.style.backgroundPosition='center';b.appendChild(span);b.onclick=()=>chooseAvatar(id);grid.appendChild(b);});const count=grid.previousElementSibling?.querySelector('.avatarCount');if(count)count.textContent=grid.querySelectorAll('button').length+' available';}
 })();
+</script><script>
+(function(){
+const portraits=[['neo-rebel','Neo Rebel',false],['shadow-diva','Shadow Diva',false],['tech-nomad','Tech Nomad',false],['space-explorer','Space Explorer',false],['cyber-phantom','Cyber Phantom',true],['crimson-vixen','Crimson Vixen',true],['void-reaper','Void Reaper',true],['celestial-king','Celestial King',true]];
+const grid=document.getElementById('avatarChoices');if(!grid)return;
+portraits.forEach(([id,name,premium])=>{avatarArt[id]={url:'./'+id+'.png'};const b=document.createElement('button');b.type='button';b.className='avatarChoice';b.dataset.avatar=id;b.title=name+(premium?' · Premium locked':'');b.setAttribute('aria-label',name+(premium?' · Locked':''));const span=document.createElement('span');span.className='avatarArt';span.style.backgroundImage='url("./'+id+'.png")';span.style.backgroundSize='cover';span.style.backgroundPosition='center';b.appendChild(span);if(premium){b.disabled=true;b.style.opacity='.65';}else{b.onclick=()=>chooseAvatar(id);}grid.prepend(b);});
+const count=grid.previousElementSibling?.querySelector('.avatarCount');if(count)count.textContent=grid.querySelectorAll('button:not(:disabled)').length+' available';
+if(avatarArt[selectedAvatar]?.url){paintAvatar(document.getElementById('profileAvatarPreview'),selectedAvatar);grid.querySelectorAll('.avatarChoice').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));}
+})();
 </script></body></html>
