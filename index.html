@@ -443,4 +443,24 @@ async function saveProfile(){if(!user)return;const name=document.getElementById(
 
 db.auth.onAuthStateChange((_event,session)=>{if(session?.user){setTimeout(loadSession,0)}else{user=null;profile=null;isAdmin=false;render()}});
 loadSession();
+</script><script>
+(function(){
+const items=[
+['nova_cyber','Neon Cyborg','#26e5ff','#1754a4','visor'],
+['nova_phantom','Ember Phantom','#ff7352','#85243b','hood'],
+['nova_knight','Solar Knight','#ffd36a','#8b5123','knight'],
+['nova_mecha','Arctic Mecha','#a5f4ff','#3262a0','mecha']
+];
+function art(a){
+const [id,name,c,d,t]=a;
+const hood=t==='hood', knight=t==='knight', mecha=t==='mecha';
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg"><stop stop-color="${d}"/><stop offset="1" stop-color="#0b1425"/></radialGradient><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#f1f7ff"/><stop offset=".3" stop-color="#8195aa"/><stop offset=".58" stop-color="#293c55"/><stop offset=".82" stop-color="#101b30"/><stop offset="1" stop-color="#657b90"/></linearGradient><linearGradient id="light" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><clipPath id="clip"><circle cx="60" cy="60" r="56"/></clipPath></defs><circle cx="60" cy="60" r="59" fill="#10192a" stroke="${c}" stroke-width="3"/><g clip-path="url(#clip)"><rect width="120" height="120" fill="url(#bg)"/><path d="M0 80L85 0M28 120L120 28M0 45L45 0" stroke="${c}" opacity=".17" stroke-width="3"/><path d="M8 120L18 91 42 79 78 79 102 91 112 120Z" fill="url(#metal)" stroke="#0b1424" stroke-width="3"/><path d="M18 92L36 85 44 103 29 116 13 108ZM102 92L84 85 76 103 91 116 107 108Z" fill="${d}" stroke="${c}" stroke-width="2"/><path d="M43 77L44 95 60 108 76 95 77 77Z" fill="#17263b" stroke="${c}" stroke-width="2"/>${hood?'<path d="M23 76L26 40 44 19 60 13 76 19 94 40 97 76 79 91 41 91Z" fill="url(#metal)" stroke="#10192a" stroke-width="3"/>':''}<path d="M32 43L39 28 60 21 81 28 88 43 84 69 72 85 60 91 48 85 36 69Z" fill="url(#metal)" stroke="#10192a" stroke-width="3"/><path d="M39 31L60 24 81 31 74 40 60 35 46 40Z" fill="${d}" stroke="${c}" stroke-width="1.5"/>${knight?'<path d="M54 26L60 12 66 26 64 42 56 42Z" fill="url(#light)"/>':''}${mecha?'<path d="M29 40L24 31 26 57 35 63ZM91 40L96 31 94 57 85 63Z" fill="url(#metal)"/>':''}<path d="M36 44L48 40 60 45 72 40 84 44 79 60 60 65 41 60Z" fill="#091426" stroke="${c}" stroke-width="2"/>${t==='visor'?'<path d="M40 48L80 48 76 55 44 55Z" fill="url(#light)"/>':'<path d="M40 48L55 51 53 56 42 54ZM80 48L65 51 67 56 78 54Z" fill="url(#light)"/>'}<path d="M43 64L52 68 60 65 68 68 77 64 71 78 60 84 49 78Z" fill="#17263b" stroke="#8296ad" stroke-width="1.5"/><path d="M53 74L67 74M56 78L64 78" stroke="${c}" stroke-width="2"/><path d="M34 55L39 66M86 55L81 66" stroke="${c}" stroke-width="3"/><path d="M53 110L60 104 67 110 60 117Z" fill="url(#light)"/></g><circle cx="60" cy="60" r="55" fill="none" stroke="${c}" opacity=".55"/></svg>`;
+return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+items.forEach(a=>{avatarArt[a[0]]={url:art(a)};});
+const old=paintAvatar;
+paintAvatar=function(el,id){if(!el)return;const a=avatarArt[id];if(!a||!a.url)return old(el,id);el.style.backgroundImage='url("'+a.url+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.dataset.avatar=id;};
+const grid=document.getElementById('avatarChoices');
+if(grid){items.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='avatarChoice';b.dataset.avatar=id;b.setAttribute('aria-label',name);b.title=name;const span=document.createElement('span');span.className='avatarArt';span.style.backgroundImage='url("'+avatarArt[id].url+'")';span.style.backgroundSize='cover';span.style.backgroundPosition='center';b.appendChild(span);b.onclick=()=>chooseAvatar(id);grid.appendChild(b);});const count=grid.previousElementSibling?.querySelector('.avatarCount');if(count)count.textContent=grid.querySelectorAll('button').length+' available';}
+})();
 </script></body></html>
