@@ -499,4 +499,31 @@ btn.addEventListener('click',()=>{if(enabled)stop();else start();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ctx&&enabled){clearInterval(timer);timer=null;ctx.suspend().catch(()=>{});}}else if(enabled)start();});
 label();
 })();
+</script>
+<script>
+(function(){
+const names={'default-pro':'Default Pro','hacker':'Hacker','street-rebel':'Street Rebel','cyber-phantom':'Cyber Phantom','neon-artist':'Neon Artist','space-explorer':'Space Explorer','suit-master':'Suit Master','tech-nomad':'Tech Nomad','tasknova-legend':'TaskNova Legend'};
+let legendUser=null, legendReady=false, seq=0;
+Object.keys(names).forEach(id=>{avatarArt[id]={url:'./'+id+'.png'}});
+const originalPaint=paintAvatar;
+paintAvatar=function(el,id){if(!el)return;if(!names[id]){originalPaint(el,id);return;}el.style.backgroundImage='url("./'+id+'.png")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.dataset.avatar=id;};
+const originalChoose=chooseAvatar;
+chooseAvatar=function(id){if(id==='tasknova-legend'&&(!user||legendUser!==user.id||!legendReady))return;originalChoose(id);};
+const grid=document.getElementById('avatarChoices');
+if(!grid)return;
+const section=document.createElement('section');section.id='novaNewAvatars';section.innerHTML='<h3 class="profileSectionTitle">Nova character collection</h3><div class="avatarChoices" id="novaNewGrid"></div><h3 class="profileSectionTitle">Achievement exclusive</h3><div id="novaLegendSlot"></div>';
+grid.after(section);
+const newGrid=section.querySelector('#novaNewGrid'),slot=section.querySelector('#novaLegendSlot');
+function tile(id,container){const b=document.createElement('button');b.type='button';b.className='avatarChoice';b.dataset.avatar=id;b.setAttribute('aria-label',names[id]);b.title=names[id];const art=document.createElement('span');art.className='avatarArt';art.style.backgroundImage='url("./'+id+'.png")';art.style.backgroundSize='cover';art.style.backgroundPosition='center';b.appendChild(art);b.onclick=()=>chooseAvatar(id);container.appendChild(b);return b;}
+["default-pro","hacker","street-rebel","cyber-phantom","neon-artist","space-explorer","suit-master","tech-nomad"].forEach(id=>tile(id,newGrid));
+const legend=tile('tasknova-legend',slot);legend.disabled=true;
+const status=document.createElement('p');status.className='profileHint';status.textContent='Locked · 50 completed tasks';slot.appendChild(status);
+const achievement=document.createElement('div');achievement.id='novaLegendAchievement';achievement.className='workspaceTile';const panel=document.getElementById('achievementPanel');if(panel)panel.appendChild(achievement);
+function sync(){document.querySelectorAll('.avatarChoice[data-avatar]').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));}
+function show(n,available){legendReady=available&&n>=50;legend.disabled=!legendReady;legend.setAttribute('aria-label',legendReady?'TaskNova Legend':'TaskNova Legend · Locked');legend.title=legend.title=legendReady?'TaskNova Legend':'Locked until 50 completed tasks';status.textContent=available? (legendReady?'Unlocked · 50-task milestone':'Locked · '+Math.min(n,50)+' / 50 completed tasks'):'Completion progress unavailable';if(achievement){achievement.textContent='♛ TaskNova Legend — '+status.textContent;}sync();}
+async function refresh(){const token=++seq;legendReady=false;legendUser=null;show(0,false);if(!user)return;const uid=user.id;const {data,error}=await db.from('work_orders').select('id,task_id').or('client_id.eq.'+uid+',tasker_id.eq.'+uid).eq('status','completed');if(token!==seq||!user||user.id!==uid)return;if(error){show(0,false);return;}legendUser=uid;show(new Set((data||[]).map(x=>x.task_id||x.id)).size,true);}
+const oldLoad=loadProfileEditor;loadProfileEditor=async function(...args){const result=await oldLoad.apply(this,args);sync();await refresh();return result;};
+const oldSwitch=switchView;switchView=function(v,...args){const result=oldSwitch.call(this,v,...args);if(v==='achievements'||v==='profile')refresh();return result;};
+sync();if(user)refresh();
+})();
 </script></body></html>
