@@ -517,4 +517,18 @@ const oldLoad=loadProfileEditor;loadProfileEditor=async function(...args){const 
 const oldSwitch=switchView;switchView=function(v,...args){const result=oldSwitch.call(this,v,...args);if(v==='achievements'||v==='profile')refresh();return result;};
 sync();if(user)refresh();
 })();
+</script><style>
+#navProfilePic{display:inline-flex;align-items:center;justify-content:center;width:43px;height:43px;flex:0 0 43px;border:2px solid #54d9ff;border-radius:50%;padding:0;background:#101e35;cursor:pointer;overflow:hidden;box-shadow:0 0 12px #38bdf84d}
+#navProfilePic .navPortrait{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+#navProfilePic[hidden]{display:none!important}
+#navProfilePic:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:760px){#who{display:none}#navProfilePic{width:38px;height:38px;flex-basis:38px}.navright{gap:7px}}
+</style><script>
+(function(){
+const b=document.createElement('button');b.id='navProfilePic';b.type='button';b.hidden=true;b.setAttribute('aria-label','Open profile');b.title='Open profile';const art=document.createElement('span');art.className='navPortrait';b.appendChild(art);document.getElementById('who').before(b);
+b.onclick=()=>switchView('profile');
+function update(){b.hidden=!user;if(!user)return;const id=profile?.avatar_emoji||'default-pro';paintAvatar(art,id);b.title='Open profile'+(profile?.full_name?' · '+profile.full_name:'');}
+const oldRender=render;render=function(...args){const r=oldRender.apply(this,args);update();return r;};
+update();
+})();
 </script></body></html>
